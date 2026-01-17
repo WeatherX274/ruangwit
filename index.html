@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Math Solver - ผู้ช่วยคณิตศาสตร์อัจฉริยะ</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-[#0f172a] min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 glass border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-2">
+                    <div
+                        class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                        <i data-lucide="calculator" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span
+                        class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 font-display">MathAI</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-400">
+                    <a href="#" class="hover:text-white transition-colors">หน้าแรก</a>
+                    <a href="#lessons" class="hover:text-white transition-colors">บทเรียน</a>
+                    <a href="#" class="hover:text-white transition-colors">ฟีเจอร์</a>
+                    <a href="#formulas" class="hover:text-white transition-colors">สูตรคณิต</a>
+                    <a href="#quiz-section" class="hover:text-white transition-colors">แบบทดสอบ</a>
+                    <a href="#" class="hover:text-white transition-colors">เกี่ยวกับเรา</a>
+                </div>
+                <button
+                    class="px-4 py-2 text-sm font-medium text-white bg-white/10 hover:bg-white/20 rounded-full transition-all border border-white/5 backdrop-blur-sm">
+                    เข้าสู่ระบบ
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-32 pb-20 px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto">
+
+            <!-- Hero Section -->
+            <div class="text-center mb-12 animate-float">
+                <div class="inline-flex items-center px-4 py-2 rounded-full glass mb-6">
+                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse mr-2"></span>
+                    <span class="text-xs font-medium text-emerald-300">AI รุ่นใหม่ล่าสุด พร้อมใช้งาน</span>
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 font-display tracking-tight leading-tight">
+                    แก้โจทย์เลข<br>
+                    <span
+                        class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">ง่ายเหมือนดีดนิ้ว</span>
+                </h1>
+                <p class="text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                    แค่พิมพ์โจทย์ที่สงสัย AI ของเราจะช่วยหาคำตอบพร้อมแสดงวิธีทำอย่างละเอียด<br class="hidden md:block">
+                    เพื่อให้คุณเข้าใจคณิตศาสตร์ได้ดียิ่งขึ้น
+                </p>
+            </div>
+
+            <!-- Solver Interface -->
+            <div class="glass-card rounded-2xl p-1 md:p-2 mb-12 shadow-2xl shadow-indigo-500/10">
+                <div class="bg-[#1e293b]/50 rounded-xl p-6 md:p-8 backdrop-blur-md">
+                    <!-- Input Area -->
+                    <div class="relative group">
+                        <div
+                            class="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg opacity-20 group-hover:opacity-40 transition duration-500 blur">
+                        </div>
+                        <div class="relative bg-slate-900 rounded-lg p-1">
+                            <textarea id="math-input"
+                                class="w-full bg-transparent text-white text-lg p-4 focus:outline-none placeholder-slate-600 resize-none min-h-[120px]"
+                                placeholder="พิมพ์โจทย์คณิตศาสตร์ที่นี่... เช่น 2x + 5 = 15"></textarea>
+                            <div class="flex items-center justify-between p-2 border-t border-slate-800">
+                                <button class="p-2 text-slate-400 hover:text-indigo-400 transition-colors"
+                                    title="อัปโหลดรูปภาพ">
+                                    <i data-lucide="image" class="w-5 h-5"></i>
+                                </button>
+                                <button id="solve-btn"
+                                    class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2 rounded-lg font-medium transition-all shadow-lg shadow-indigo-600/30 flex items-center">
+                                    <i data-lucide="sparkles" class="w-4 h-4 mr-2"></i>
+                                    หาคำตอบ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Output Area -->
+                    <div class="mt-8 space-y-6">
+
+                        <!-- Initial State -->
+                        <div id="initial-state"
+                            class="text-center py-12 border-2 border-dashed border-slate-700/50 rounded-xl">
+                            <div
+                                class="w-16 h-16 bg-slate-800/50 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-600">
+                                <i data-lucide="brain-circuit" class="w-8 h-8"></i>
+                            </div>
+                            <h3 class="text-slate-300 font-medium">รอรับโจทย์จากคุณ</h3>
+                            <p class="text-sm text-slate-500 mt-2">พิมพ์สมการด้านบนเพื่อเริ่มหาคำตอบ</p>
+                        </div>
+
+                        <!-- Loading State (Hidden) -->
+                        <div id="loading-state" class="hidden text-center py-12">
+                            <i data-lucide="loader-2" class="w-10 h-10 text-indigo-500 animate-spin mx-auto mb-4"></i>
+                            <h3 class="text-white font-medium animate-pulse">AI กำลังวิเคราะห์...</h3>
+                        </div>
+
+                        <!-- Result Section (Hidden) -->
+                        <div id="result-section" class="hidden">
+                            <div class="bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-6 mb-6">
+                                <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2">คำตอบ</h3>
+                                <div id="final-answer" class="text-3xl font-bold text-white font-display"></div>
+                            </div>
+
+                            <div>
+                                <h3 class="text-sm font-medium text-slate-400 mb-4 flex items-center">
+                                    <i data-lucide="list-checks" class="w-4 h-4 mr-2"></i>
+                                    วิธีทำอย่างละเอียด
+                                </h3>
+                                <div id="steps-container" class="space-y-4 pl-4 border-l-2 border-slate-700/50">
+                                    <!-- Steps will be injected here -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass p-6 rounded-2xl hover:bg-white/5 transition-colors cursor-default">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-4">
+                        <i data-lucide="zap" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">รวดเร็วทันใจ</h3>
+                    <p class="text-sm text-slate-400">ประมวลผลด้วย AI ความเร็วสูง ได้คำตอบในเสี้ยววินาที</p>
+                </div>
+                <div class="glass p-6 rounded-2xl hover:bg-white/5 transition-colors cursor-default">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center mb-4">
+                        <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">เพื่อการศึกษา</h3>
+                    <p class="text-sm text-slate-400">ไม่ได้บอกแค่คำตอบ แต่สอนวิธีคิดให้คุณเข้าใจด้วย</p>
+                </div>
+                <div class="glass p-6 rounded-2xl hover:bg-white/5 transition-colors cursor-default">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-pink-500/20 text-pink-400 flex items-center justify-center mb-4">
+                        <i data-lucide="languages" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">รองรับภาษาไทย</h3>
+                    <p class="text-sm text-slate-400">อธิบายทุกขั้นตอนเป็นภาษาไทย เข้าใจง่าย ไม่ซับซ้อน</p>
+                </div>
+            </div>
+
+            <!-- Lessons Section (Content M.1-M.3) -->
+            <div id="lessons" class="mt-20 scroll-mt-24">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-white mb-4 font-display">เนื้อหาคณิตศาสตร์ ม.ต้น</h2>
+                    <p class="text-slate-400">หลักสูตรแกนกลางที่น้องๆ ต้องเรียนรู้</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Lesson M.1 -->
+                    <div
+                        class="glass p-8 rounded-2xl relative overflow-hidden group hover:bg-indigo-900/10 transition-all">
+                        <div
+                            class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-indigo-500/20 transition-all">
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+                            <span
+                                class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center text-xs mr-3">ม.1</span>
+                            พื้นฐานจำนวน
+                        </h3>
+                        <ul class="space-y-3 text-slate-400 text-sm">
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-indigo-500 mt-0.5"></i> ระบบจำนวนเต็ม (บวก/ลบ)</li>
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-indigo-500 mt-0.5"></i> เลขยกกำลังพื้นฐาน</li>
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-indigo-500 mt-0.5"></i> ทศนิยมและเศษส่วน</li>
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-indigo-500 mt-0.5"></i> สมการเชิงเส้นตัวแปรเดียว</li>
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-indigo-500 mt-0.5"></i> ความสัมพันธ์รูปเรขาคณิต</li>
+                        </ul>
+                        <a href="https://youtu.be/XPNTfnCg3aY?si=WjlK2W4qVT0r7sU5" target="_blank"
+                            class="mt-6 inline-flex items-center text-xs font-bold text-indigo-400 hover:text-indigo-300 transition-colors">
+                            <i data-lucide="play-circle" class="w-4 h-4 mr-2"></i>
+                            ดูวิดีโอสอน (YouTube)
+                        </a>
+                    </div>
+
+                    <!-- Lesson M.2 -->
+                    <div
+                        class="glass p-8 rounded-2xl relative overflow-hidden group hover:bg-emerald-900/10 transition-all">
+                        <div
+                            class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-emerald-500/20 transition-all">
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+                            <span
+                                class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-xs mr-3">ม.2</span>
+                            เรขาคณิตและเลขยกกำลัง
+                        </h3>
+                        <ul class="space-y-3 text-slate-400 text-sm">
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-emerald-500 mt-0.5"></i> ทฤษฎีบทพีทาโกรัส</li>
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-emerald-500 mt-0.5"></i> ความรู้เบื้องต้นจำนวนจริง (รากที่
+                                2)</li>
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-emerald-500 mt-0.5"></i> การแปลงทางเรขาคณิต</li>
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-emerald-500 mt-0.5"></i> พหุนามและการแยกตัวประกอบ</li>
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-emerald-500 mt-0.5"></i> สถิติเบื้องต้น</li>
+                        </ul>
+                        <a href="https://youtu.be/gPo3U0xgh-E?si=ji1DD0R3sSI-dZOv" target="_blank"
+                            class="mt-6 inline-flex items-center text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors">
+                            <i data-lucide="play-circle" class="w-4 h-4 mr-2"></i>
+                            ดูวิดีโอสอน (YouTube)
+                        </a>
+                    </div>
+
+                    <!-- Lesson M.3 -->
+                    <div
+                        class="glass p-8 rounded-2xl relative overflow-hidden group hover:bg-pink-900/10 transition-all">
+                        <div
+                            class="absolute top-0 right-0 w-32 h-32 bg-pink-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-pink-500/20 transition-all">
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+                            <span
+                                class="w-8 h-8 rounded-lg bg-pink-500 flex items-center justify-center text-xs mr-3">ม.3</span>
+                            ระบบสมการและสถิติ
+                        </h3>
+                        <ul class="space-y-3 text-slate-400 text-sm">
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-pink-500 mt-0.5"></i> อสมการเชิงเส้นตัวแปรเดียว</li>
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-pink-500 mt-0.5"></i> พาราโบลา (ฟังก์ชันกำลังสอง)</li>
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-pink-500 mt-0.5"></i> ระบบสมการเชิงเส้นสองตัวแปร</li>
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-pink-500 mt-0.5"></i> อัตราส่วนตรีโกณมิติ</li>
+                            <li class="flex items-start"><i data-lucide="check-circle-2"
+                                    class="w-4 h-4 mr-2 text-pink-500 mt-0.5"></i> ความน่าจะเป็น</li>
+                        </ul>
+                        <a href="https://www.youtube.com/watch?v=V87HCi1azpI" target="_blank"
+                            class="mt-6 inline-flex items-center text-xs font-bold text-pink-400 hover:text-pink-300 transition-colors">
+                            <i data-lucide="play-circle" class="w-4 h-4 mr-2"></i>
+                            ดูวิดีโอสอน (YouTube)
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulas Section -->
+            <div id="formulas" class="mt-20 scroll-mt-24">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-white mb-4 font-display">รวมสูตรคณิตศาสตร์ ม.ต้น</h2>
+                    <p class="text-slate-400">สรุปสูตรสำคัญที่ต้องรู้ สำหรับน้องๆ ม.1 - ม.3</p>
+                </div>
+
+                <div class="space-y-8">
+                    <!-- M.1 -->
+                    <div class="glass border border-white/5 rounded-2xl overflow-hidden">
+                        <div class="bg-indigo-600/20 px-6 py-4 border-b border-white/5 flex items-center">
+                            <span class="bg-indigo-500 text-white text-xs font-bold px-2 py-1 rounded mr-3">ม.1</span>
+                            <h3 class="text-lg font-bold text-indigo-300">จำนวนเต็มและเลขยกกำลัง</h3>
+                        </div>
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-300">
+                            <div>
+                                <h4 class="font-bold text-white mb-2">สมบัติจำนวนเต็ม</h4>
+                                <ul class="space-y-2 list-disc list-inside marker:text-indigo-500">
+                                    <li>การสลับที่: a + b = b + a</li>
+                                    <li>การเปลี่ยนหมู่: (a + b) + c = a + (b + c)</li>
+                                    <li>การแจกแจง: a(b + c) = ab + ac</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-2">เลขยกกำลังพื้นฐาน</h4>
+                                <ul class="space-y-2 list-disc list-inside marker:text-indigo-500">
+                                    <li>aᵐ × aⁿ = aᵐ⁺ⁿ</li>
+                                    <li>aᵐ ÷ aⁿ = aᵐ⁻ⁿ</li>
+                                    <li>(aᵐ)ⁿ = aᵐⁿ</li>
+                                    <li>a⁰ = 1 (เมื่อ a ≠ 0)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- M.2 -->
+                    <div class="glass border border-white/5 rounded-2xl overflow-hidden">
+                        <div class="bg-emerald-600/20 px-6 py-4 border-b border-white/5 flex items-center">
+                            <span class="bg-emerald-500 text-white text-xs font-bold px-2 py-1 rounded mr-3">ม.2</span>
+                            <h3 class="text-lg font-bold text-emerald-300">พีทาโกรัสและพื้นที่ผิว</h3>
+                        </div>
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-300">
+                            <div>
+                                <h4 class="font-bold text-white mb-2">ทฤษฎีบทพีทาโกรัส</h4>
+                                <p class="mb-2 text-emerald-400 font-mono">c² = a² + b²</p>
+                                <p>เมื่อ c คือด้านตรงข้ามมุมฉาก</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-2">พื้นที่และปริมาตร</h4>
+                                <ul class="space-y-2 list-disc list-inside marker:text-emerald-500">
+                                    <li>ปริซึม = พื้นที่ฐาน × สูง</li>
+                                    <li>ทรงกระบอก = πr²h</li>
+                                    <li>พื้นที่วงกลม = πr²</li>
+                                    <li>เส้นรอบวง = 2πr</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- M.3 -->
+                    <div class="glass border border-white/5 rounded-2xl overflow-hidden">
+                        <div class="bg-pink-600/20 px-6 py-4 border-b border-white/5 flex items-center">
+                            <span class="bg-pink-500 text-white text-xs font-bold px-2 py-1 rounded mr-3">ม.3</span>
+                            <h3 class="text-lg font-bold text-pink-300">อสมการและพาราโบลา</h3>
+                        </div>
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-300">
+                            <div>
+                                <h4 class="font-bold text-white mb-2">สมการกำลังสอง (Quadratic)</h4>
+                                <p class="mb-2 text-pink-400 font-mono">x = (-b ± √(b² - 4ac)) / 2a</p>
+                                <h4 class="font-bold text-white mt-4 mb-2">ตรีโกณมิติ</h4>
+                                <ul class="space-y-1 text-slate-400 font-mono text-xs">
+                                    <li>sin A = ข้าม / ฉาก</li>
+                                    <li>cos A = ชิด / ฉาก</li>
+                                    <li>tan A = ข้าม / ชิด</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-2">ความน่าจะเป็น</h4>
+                                <p class="mb-2">P(E) = n(E) / n(S)</p>
+                                <ul class="space-y-2 list-disc list-inside marker:text-pink-500">
+                                    <li>n(E) = จำนวนเหตุการณ์ที่สนใจ</li>
+                                    <li>n(S) = จำนวนผลลัพธ์ทั้งหมด</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <a href="https://www.smartmathpro.com/article/formula-summary-m123/" target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center px-6 py-3 rounded-full bg-white/5 hover:bg-white/10 text-white font-medium transition-all border border-white/10 hover:border-white/20">
+                        <i data-lucide="external-link" class="w-4 h-4 mr-2"></i>
+                        ดูสรุปสูตรฉบับเต็ม (SmartMathPro)
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quiz Section -->
+            <div id="quiz-section" class="mt-20 scroll-mt-24">
+                <div class="glass-card rounded-2xl overflow-hidden p-1 shadow-2xl shadow-indigo-500/10">
+                    <div
+                        class="bg-[#1e293b]/80 p-8 min-h-[400px] flex flex-col justify-center items-center text-center backdrop-blur-md">
+
+                        <!-- Start Screen -->
+                        <div id="quiz-start" class="max-w-md mx-auto">
+                            <div
+                                class="w-20 h-20 bg-indigo-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <i data-lucide="trophy" class="w-10 h-10 text-indigo-400"></i>
+                            </div>
+                            <h2 class="text-3xl font-bold text-white mb-4">แบบทดสอบคณิตศาสตร์ ม.ต้น</h2>
+                            <p class="text-slate-400 mb-8">
+                                ท้าทายความรู้ของคุณกับแบบทดสอบ 40 ข้อ<br>
+                                ครอบคลุมเนื้อหา ม.1 - ม.3 (พีชคณิต, เรขาคณิต, สถิติ)
+                            </p>
+                            <button onclick="startQuiz()"
+                                class="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-full font-bold text-lg transition-all shadow-lg shadow-indigo-500/25 hover:scale-105 active:scale-95">
+                                เริ่มทำแบบทดสอบ
+                            </button>
+                        </div>
+
+                        <!-- Game Screen (Hidden) -->
+                        <div id="quiz-game" class="hidden w-full max-w-2xl mx-auto">
+                            <!-- Progress Bar -->
+                            <div class="w-full bg-slate-700/50 rounded-full h-2 mb-8 overflow-hidden">
+                                <div id="quiz-progress"
+                                    class="bg-indigo-500 h-full transition-all duration-300 text-[0px] w-0"></div>
+                            </div>
+
+                            <!-- Question -->
+                            <h3 id="question-text" class="text-2xl font-bold text-white mb-8 text-left leading-relaxed">
+                                <!-- JS Injected -->
+                            </h3>
+
+                            <!-- Choices -->
+                            <div id="choices-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- JS Injected -->
+                            </div>
+                        </div>
+
+                        <!-- Result Screen (Hidden) -->
+                        <div id="quiz-result" class="hidden animate-float">
+                            <h2 id="result-title" class="text-4xl font-bold text-white mb-2">ยินดีด้วย!</h2>
+                            <p class="text-slate-400 mb-8">คุณทำแบบทดสอบครบแล้ว</p>
+
+                            <div class="bg-slate-800/50 rounded-2xl p-8 mb-8 border border-white/5">
+                                <div class="text-sm text-slate-400 uppercase tracking-wider mb-2">คะแนนของคุณ</div>
+                                <div
+                                    class="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-display">
+                                    <span id="final-score">0</span> / <span id="total-questions">40</span>
+                                </div>
+                            </div>
+
+                            <button onclick="startQuiz()"
+                                class="text-white hover:text-indigo-400 font-medium transition-colors flex items-center mx-auto">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4 mr-2"></i>
+                                ทำอีกครั้ง
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-slate-500 text-sm">
+            <p>&copy; 2024 MathAI for Education. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- App Logic -->
+    <script src="questions.js"></script>
+    <script src="quiz.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
